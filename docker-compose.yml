@@ -1,0 +1,42 @@
+version: "3.9"
+
+networks:
+  rmi-net:
+    driver: bridge
+
+services:
+
+  servidor:
+    build:
+      context: .
+      dockerfile: Dockerfile.servidor
+    container_name: rmi-servidor
+    hostname: servidor
+    networks:
+      - rmi-net
+    ports:
+      - "1099:1099"
+    environment:
+      RMI_PORT: "1099"
+      RMI_HOSTNAME: "servidor"
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z localhost 1099 || exit 1"]
+      interval: 3s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  cliente:
+    build:
+      context: .
+      dockerfile: Dockerfile.cliente
+    container_name: rmi-cliente
+    networks:
+      - rmi-net
+    environment:
+      RMI_HOST: "servidor"
+      RMI_PORT: "1099"
+    depends_on:
+      servidor:
+        condition: service_healthy
+    restart: "no"

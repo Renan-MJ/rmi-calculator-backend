@@ -1,0 +1,19 @@
+FROM eclipse-temurin:17-jdk-alpine AS builder
+
+WORKDIR /app
+
+COPY common/CalculadoraRemota.java .
+COPY client/Cliente.java .
+
+RUN javac CalculadoraRemota.java Cliente.java
+
+FROM eclipse-temurin:17-jre-alpine
+
+WORKDIR /app
+
+COPY --from=builder /app/*.class .
+
+ENV RMI_HOST=servidor
+ENV RMI_PORT=1099
+
+CMD ["sh", "-c", "java Cliente"]
